@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Pneumonia Detection</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #8ec5fc 0%, #e0c3fc 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+      transition: all 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: #4a4a4a;
+    }
+
+    p {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    label {
+      display: inline-block;
+      background-color: #0078ff;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    label:hover {
+      background-color: #005fcc;
+    }
+
+    #preview {
+      margin-top: 18px;
+      border-radius: 10px;
+      max-width: 100%;
+      display: none;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    button {
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 26px;
+      margin-top: 18px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+      background: #43a047;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      background: #9bd09c;
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: inline-block;
+      color: white;
+      min-width: 200px;
+    }
+
+    .normal {
+      background-color: #2196f3;
+    }
+
+    .pneumonia {
+      background-color: #f44336;
+    }
+
+    .confidence {
+      font-size: 0.9rem;
+      color: #333;
+      margin-top: 6px;
+    }
+
+    .error {
+      margin-top: 16px;
+      color: #c62828;
+      font-weight: 600;
+    }
+
+    .footer {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Pneumonia Detection</h1>
+    <p>Upload a chest X-ray image (JPG, JPEG, or PNG) and our AI model will analyze it.</p>
+
+    <form id="form">
+      <label for="file">Choose Image</label>
+      <input id="file" name="file" type="file" accept="image/png,image/jpeg" required />
+      <br />
+      <img id="preview" src="" alt="Preview" />
+      <br />
+      <button id="btn" type="submit">Predict</button>
+    </form>
+
+    <div id="result" class="result" style="display:none;"></div>
+    <div id="confidence" class="confidence"></div>
+    <div id="error" class="error"></div>
+
+    <div class="footer">Built with ❤️ using Flask & TensorFlow</div>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const fileInput = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    const result = document.getElementById("result");
+    const confidence = document.getElementById("confidence");
+    const error = document.getElementById("error");
+    const btn = document.getElementById("btn");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        preview.src = url;
+        preview.style.display = "block";
+        result.style.display = "none";
+        confidence.textContent = "";
+        error.textContent = "";
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) {
+        error.textContent = "Please choose an image.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Predicting...";
+      error.textContent = "";
+      result.style.display = "none";
+      confidence.textContent = "";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+
+        if (!data.success) throw new Error(data.error || "Prediction failed.");
+
+        result.textContent = data.prediction;
+        result.className = "result " + data.status;
+        result.style.display = "inline-block";
+        confidence.textContent = `Confidence: ${data.confidence}%`;
+      } catch (err) {
+        error.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Predict";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+.venv1/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# PyCharm
+.idea/
+
+# Model files (if large)
+*.h5
+*.pkl
+
+# Data files
+*.csv
+*.mp4
+
+# Uploads folder (user-uploaded images)
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
